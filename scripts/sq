@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# SQLite kısayolu — eğitim veritabanına (seed/egitim.db) sorgu gönderir.
+#
+# Neden doğrudan `sqlite3 seed/egitim.db "SQL"` değil?
+#   1) Yabancı anahtar denetimi SQLite'ta varsayılan olarak KAPALIDIR;
+#      bu betik her bağlantıda `PRAGMA foreign_keys=ON` çalıştırır.
+#   2) Bazı terminallerde (özellikle Windows) komut satırı argümanları
+#      UTF-8 olarak aktarılmaz: 'ç' gibi karakterler bozulur ve Türkçe
+#      karşılaştırmalar SESSİZCE yanlış sonuç verir. Bu yüzden SQL metni
+#      argüman olarak değil, her zaman standart girdi (stdin) ile verilir.
+#
+# Kullanım (proje kökünden):
+#   ./scripts/sq "SELECT 1;"
+#   ./scripts/sq -header -column "SELECT ad, fiyat FROM urunler;"
+#   ./scripts/sq < seed/schema_sqlite.sql
+#
+# Ayarlar (ortam değişkenleri):
+#   SQLITE_EXE  sqlite3 programı (varsayılan: PATH'teki sqlite3)
+#   EGITIM_DB   veritabanı dosyası (varsayılan: seed/egitim.db)
+#               Yıkıcı deneyler için ayrı dosya kullan:
+#               EGITIM_DB=seed/test_m01.db ./scripts/sq "..."
+set -euo pipefail
+
+SQLITE_EXE="${SQLITE_EXE:-sqlite3}"
+PROJE_KOK="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DB="${EGITIM_DB:-$PROJE_KOK/seed/egitim.db}"
+
+if ! command -v "$SQLITE_EXE" >/dev/null 2>&1; then
+    echo "sqlite3 bulunamadı. Kurup PATH'e ekle ya da SQLITE_EXE ile yolunu ver (bkz. README.md)." >&2
+    exit 127
+fi
+
+# Bayrakları (-header, -column ...) SQL metninden ayır. Değer alan bayrakların
+# (-cmd "PRAGMA ...", -separator "|" ...) değeri de bayrakla birlikte aktarılır.
+BAYRAKLAR=()
+SQL=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -cmd|-init|-separator|-newline|-nullvalue|-vfs|-mmap|-maxsize|-escape)
+            if [[ $# -lt 2 ]]; then
+                echo "$1 bayrağı bir değer bekliyor." >&2
+                exit 2
+            fi
+            BAYRAKLAR+=("$1" "$2")
+            shift ;;
+        -*) BAYRAKLAR+=("$1") ;;
+        *)  SQL+="$1"$'\n' ;;
+    esac
+    shift
+done
+
+if [[ -n "$SQL" ]]; then
+    printf '%s' "$SQL" | exec "$SQLITE_EXE" -cmd "PRAGMA foreign_keys=ON;" \
+        "${BAYRAKLAR[@]}" "$DB"
+else
+    exec "$SQLITE_EXE" -cmd "PRAGMA foreign_keys=ON;" "${BAYRAKLAR[@]}" "$DB"
+fi

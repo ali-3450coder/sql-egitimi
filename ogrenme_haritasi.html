@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Vault — Bilgi Grafiği</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0d12;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e2e8f0;
+    overflow-x: auto;
+  }
+  header {
+    padding: 20px 40px;
+    border-bottom: 1px solid #1e293b;
+    background: #0d1117;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  header h1 { font-size: 1.4rem; font-weight: 700; color: #f8fafc; }
+  header p  { font-size: 0.85rem; color: #64748b; }
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; color: #94a3b8;
+  }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  #canvas-wrapper {
+    overflow: auto;
+    min-height: calc(100vh - 80px);
+  }
+  svg { display: block; }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px 16px;
+    max-width: 280px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 999;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  #tooltip.visible { opacity: 1; }
+  #tooltip .tt-id   { font-size: 0.75rem; color: #64748b; margin-bottom: 2px; }
+  #tooltip .tt-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  #tooltip .tt-desc  { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; }
+  #tooltip .tt-tag   { display: inline-block; margin-top: 8px; padding: 2px 8px;
+                       border-radius: 20px; font-size: 0.7rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🗄️ SQL Vault — Bilgi Grafiği</h1>
+    <p>34 modül · PostgreSQL 17 · MySQL 8.4 · SQLite 3.46+</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#4ade80;color:#4ade80"></div>Başlangıç</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#60a5fa;color:#60a5fa"></div>Temel</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fbbf24;color:#fbbf24"></div>Çekirdek</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#818cf8;color:#818cf8"></div>Hub</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f87171;color:#f87171"></div>Uzmanlık</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#34d399;color:#34d399"></div>Capstone</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#c4b5fd;color:#c4b5fd"></div>Karşılaştırma</div>
+  </div>
+</header>
+
+<div id="canvas-wrapper">
+  <svg id="graph" width="1540" height="1900"></svg>
+</div>
+<div id="tooltip">
+  <div class="tt-id"></div>
+  <div class="tt-title"></div>
+  <div class="tt-desc"></div>
+  <span class="tt-tag"></span>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// VERİ
+// ═══════════════════════════════════════════════════════════════════
+const NODES = [
+  // Faz 0
+  { id:"M00",   x:770,  y:60,   fill:"#14532d", stroke:"#4ade80",
+    title:"SQL'e İlk Adım",  badge:"Faz 0 · Başlangıç",
+    desc:"SELECT/FROM/WHERE iskeleti. Üç motorun istemcisi, temel operatörler." },
+
+  { id:"M00b",  x:1170, y:60,   fill:"#14532d", stroke:"#4ade80",
+    title:"Tipler / DDL / DML", badge:"Faz 0 · Başlangıç",
+    desc:"Veri tipleri, CREATE TABLE, INSERT/UPDATE/DELETE, işlem içinde güvenli değişiklik." },
+
+  // Faz 1
+  { id:"M01",   x:570,  y:160,  fill:"#1e3a5f", stroke:"#60a5fa",
+    title:"İlişkisel Model", badge:"Faz 1 · Başlangıç",
+    desc:"İlişkisel cebir (σπ×⋈), küme vs bag, NULL'a ilk temas." },
+  { id:"M02",   x:970,  y:160,  fill:"#1e3a5f", stroke:"#60a5fa",
+    title:"SELECT Temelleri", badge:"Faz 1 · Başlangıç",
+    desc:"Üç değerli mantık, NULL yayılması, NOT IN tuzağı, deterministik sayfalama." },
+
+  // Faz 2 — köprü
+  { id:"M03",   x:770,  y:290,  fill:"#78350f", stroke:"#fbbf24",
+    title:"JOIN Türleri", badge:"Faz 2 · Orta",
+    desc:"JOIN merdiveni, fan-out tehlikesi, anti-join deseni." },
+
+  // Schema kolu (sol)
+  { id:"M08",   x:140,  y:430,  fill:"#78350f", stroke:"#fbbf24",
+    title:"Normalizasyon", badge:"Faz 2 · Orta",
+    desc:"1NF→BCNF, üç anomali canlı gösterildi. JOIN ~4-5× yavaş." },
+  { id:"M09",   x:140,  y:550,  fill:"#78350f", stroke:"#fbbf24",
+    title:"Veri Bütünlüğü", badge:"Faz 2 · Orta",
+    desc:"TOCTOU yarışı kanıtlandı. CHECK NULL'u kabul eder. Index'siz FK ~100× ceza." },
+  { id:"M10a",  x:140,  y:670,  fill:"#78350f", stroke:"#fbbf24",
+    title:"B-tree Index", badge:"Faz 2 · İleri",
+    desc:"Seçicilik eşiği %38-40 (folklorun %5-10'u değil). HOT update ~10×." },
+  { id:"M10b",  x:140,  y:790,  fill:"#78350f", stroke:"#fbbf24",
+    title:"GIN/GiST/BRIN", badge:"Faz 2 · İleri",
+    desc:"LIKE '%..%' myth kırıldı: gin_trgm_ops ile 56×. BRIN değeri tablonun DÜZENİ." },
+
+  { id:"M08b",  x:300,  y:490,  fill:"#78350f", stroke:"#fbbf24",
+    title:"ER / 4NF-5NF / Göç", badge:"Faz 2 · İleri",
+    desc:"ER diyagramı → şema. Göçte kilit seviyeleri ölçüldü; NOT VALID + VALIDATE, expand-contract." },
+  { id:"M09b",  x:300,  y:610,  fill:"#78350f", stroke:"#fbbf24",
+    title:"UPSERT / MERGE / JSON", badge:"Faz 2 · İleri",
+    desc:"ON CONFLICT, MERGE ... BY SOURCE kazası, jsonb + GIN, JSON_TABLE." },
+
+  // Planner kolu (orta-sol)
+  { id:"M04a",  x:460,  y:430,  fill:"#78350f", stroke:"#fbbf24",
+    title:"JOIN Mekaniği", badge:"Faz 2 · İleri",
+    desc:"Merge 39ms / Hash 52ms / NL 66ms. work_mem merdiveni, diske taşma ~1.7×." },
+  { id:"M04b",  x:460,  y:550,  fill:"#78350f", stroke:"#fbbf24",
+    title:"Cost Model", badge:"Faz 2 · İleri",
+    desc:"Maliyet elle doğrulandı. Bağımsızlık varsayımı: tahmin 522, gerçek 5000." },
+
+  // Query kolu (orta-sağ)
+  { id:"M05",   x:1080, y:430,  fill:"#78350f", stroke:"#fbbf24",
+    title:"Aggregate", badge:"Faz 2 · Orta",
+    desc:"Fan-out sonrası şişen SUM. AVG NULL atlıyor. Paralel iki aşamalı toplama." },
+  { id:"M06a",  x:1080, y:550,  fill:"#78350f", stroke:"#fbbf24",
+    title:"Subquery / EXISTS", badge:"Faz 2 · Orta",
+    desc:"NOT IN NULL tuzağı: 0 satır (yanlış) vs NOT EXISTS 7 satır. ~7000× fark." },
+  { id:"M06b",  x:1080, y:670,  fill:"#78350f", stroke:"#fbbf24",
+    title:"UNION / LATERAL", badge:"Faz 2 · Orta",
+    desc:"UNION gizli DISTINCT. LATERAL az grup + index'te çok daha hızlı (M06b verisinde ~2500×), çok grupta ROW_NUMBER kazanır." },
+  { id:"M07",   x:1080, y:790,  fill:"#78350f", stroke:"#fbbf24",
+    title:"CTE / RECURSIVE", badge:"Faz 2 · Orta",
+    desc:"PG 17'de varsayılan inline. RECURSIVE ile ağaç gezme, çevrim koruması." },
+
+  // Hub
+  { id:"M11",   x:460,  y:950,  fill:"#312e81", stroke:"#818cf8",
+    title:"EXPLAIN ANALYZE", badge:"Faz 2 · İleri",
+    desc:"Kötü planın 3 sebebi: tahmin hatası, maliyet hatası, yeniden yaz. geqo belirlenimci." },
+  { id:"M12",   x:1080, y:950,  fill:"#312e81", stroke:"#818cf8",
+    title:"Window Functions", badge:"Faz 2 · İleri",
+    desc:"Window = SÜTUN ÜRETİCİSİ, agrega değil. Varsayılan frame tuzağı." },
+
+  // Faz 3 — İnternals kolu (sol)
+  { id:"M13a",  x:140,  y:1090, fill:"#7f1d1d", stroke:"#f87171",
+    title:"Transaction / ACID", badge:"Faz 3 · İleri",
+    desc:"SERIALIZABLE + retry + doğru mantık üçü birlikte gerekli. Write skew RR'nin boşluğu." },
+  { id:"M13b",  x:140,  y:1210, fill:"#7f1d1d", stroke:"#f87171",
+    title:"MVCC İçten Dışa", badge:"Faz 3 · Uzman",
+    desc:"PG bir satırı hiç yerinde güncellemez. Tek açık transaction tabloyu 6.1× şişirdi." },
+  { id:"M14",   x:140,  y:1330, fill:"#7f1d1d", stroke:"#f87171",
+    title:"Kilitler / Deadlock", badge:"Faz 3 · Uzman",
+    desc:"64 hücreli çatışma matrisi ölçüldü. KUYRUK TUZAĞI. SKIP LOCKED ~4.7×." },
+
+  // Faz 3 — View/Trigger kolu (orta)
+  { id:"M15a",  x:770,  y:1090, fill:"#7f1d1d", stroke:"#f87171",
+    title:"View / MatView", badge:"Faz 3 · İleri",
+    desc:"View=saklanan sorgu, matview=tarif iliştirilmiş tablo. Matview RLS almaz." },
+  { id:"M15b",  x:770,  y:1210, fill:"#7f1d1d", stroke:"#f87171",
+    title:"Trigger / PL/pgSQL", badge:"Faz 3 · İleri",
+    desc:"SECURITY DEFINER + sabitlenmemiş search_path = ayrıcalık yükseltme canlı." },
+  { id:"M16a",  x:1390, y:1090, fill:"#7f1d1d", stroke:"#f87171",
+    title:"SQL Injection", badge:"Faz 3 · İleri",
+    desc:"5 vektör canlı. EXPLAIN bile bilgi sızdırır. Parametreli sorgu iki kanalı ayırır." },
+  { id:"M16b",  x:1390, y:1210, fill:"#7f1d1d", stroke:"#f87171",
+    title:"RLS / GRANT", badge:"Faz 3 · Uzman",
+    desc:"Superuser tuzağı: aynı sorgu 3 vs 5 satır. HAVUZ SIZMASI: SET → SET LOCAL." },
+
+  // Tuning + Capstone
+  { id:"M17",   x:770,  y:1370, fill:"#064e3b", stroke:"#34d399",
+    title:"Performans Tuning", badge:"Faz 3 · Uzman",
+    desc:"ORDER BY+LIMIT ~650×, covering ~6.5×. Teşhis: sargable ~20×, CREATE STATISTICS, work_mem, bölümleme." },
+  { id:"M19",   x:1180, y:1370, fill:"#7f1d1d", stroke:"#f87171",
+    title:"Operasyon", badge:"Faz 3 · Uzman",
+    desc:"Yedek ≠ geri yükleme: tatbikat, parmak izi, PITR, izleme sorguları, pgcrypto, pg_hba." },
+  { id:"M18a",  x:770,  y:1490, fill:"#064e3b", stroke:"#34d399",
+    title:"Capstone I", badge:"Proje · Uzman",
+    desc:"Helpdesk: 10 tablo BCNF, 933K satır. Kiracı bütünlüğü açığı canlı gösterildi." },
+  { id:"M18b",  x:770,  y:1610, fill:"#064e3b", stroke:"#34d399",
+    title:"Capstone II ✅", badge:"Proje · Uzman",
+    desc:"Optimizasyon raporu: ticket ~150×, cascade ~29×, RLS ~16×." },
+
+  // CMP
+  { id:"CMP-01", x:320,  y:1760, fill:"#3b0764", stroke:"#c4b5fd",
+    title:"CMP-01 Window", badge:"Karşılaştırma",
+    desc:"SESSİZ FARK: aynı SQL → PG Ayşe(NULL) / MySQL Ali(90). 3 farklı isim." },
+  { id:"CMP-02", x:770,  y:1760, fill:"#3b0764", stroke:"#c4b5fd",
+    title:"CMP-02 MVCC", badge:"Karşılaştırma",
+    desc:"Deadlock: MySQL ~15ms / PG ~1025ms. Şişme: PG 6.1×, MySQL undo 64MB." },
+  { id:"CMP-03a",x:1220, y:1760, fill:"#3b0764", stroke:"#c4b5fd",
+    title:"CMP-03a Plan", badge:"Karşılaştırma",
+    desc:"Aynı sorgu, aynı veri → PG 14ms, MySQL 990ms (~69×). EXPLAIN'de gizli." },
+  { id:"CMP-03b",x:770,  y:1860, fill:"#2d1b69", stroke:"#e9d5ff",
+    title:"CMP-03b Index ⭐", badge:"MÜFREDAT SONU",
+    desc:"⭐ Müfredatın kapanış modülü — yedi başarı ölçütü modüllere haritalandı." },
+];
+
+const EDGES = [
+  // Ana hat
+  ["M00","M00b"], ["M00b","M01"], ["M00b","M02"],
+  ["M01","M03"], ["M02","M03"],
+  // M03 dallanması
+  ["M03","M08"], ["M05","M04a"], ["M03","M05"],
+  // Schema kolu
+  ["M08","M09"], ["M09","M08b"], ["M08b","M09b"], ["M09b","M10a"], ["M10a","M10b"], ["M10b","M11"],
+  // Planner kolu
+  ["M04a","M04b"], ["M04b","M11"],
+  // Query kolu
+  ["M05","M06a"], ["M06a","M06b"], ["M06b","M07"],
+  // M07 dallanması
+  ["M07","M12"], ["M07","M18a"],
+  // M09 → Faz3
+  ["M09","M13a"],
+  // Hub bağlantıları
+  ["M11","M17"], ["M11","CMP-03a"],
+  ["M12","M15a"], ["M12","CMP-01"],
+  // Faz 3 zincirleri
+  ["M13a","M13b"], ["M13b","M14"], ["M13b","CMP-02"],
+  ["M14","M15a"],
+  ["M15a","M15b"], ["M15b","M16a"],
+  ["M16a","M16b"], ["M16a","M17"],
+  ["M16b","M17"],
+  // Capstone
+  ["M17","M19"], ["M16b","M19"], ["M19","M18a"], ["M18a","M18b"],
+  // CMP
+  ["CMP-03a","CMP-03b"], ["M18b","CMP-02"],
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════════
+const svg = document.getElementById('graph');
+const NS = "http://www.w3.org/2000/svg";
+const NODE_R = 46;
+const nodeMap = {};
+NODES.forEach(n => nodeMap[n.id] = n);
+
+// Tanımlar (defs)
+const defs = document.createElementNS(NS, 'defs');
+// Her renk için glow filtresi
+const glowColors = [...new Set(NODES.map(n => n.stroke))];
+glowColors.forEach(color => {
+  const fid = 'glow_' + color.replace('#','');
+  const filter = document.createElementNS(NS, 'filter');
+  filter.setAttribute('id', fid);
+  filter.setAttribute('x', '-50%'); filter.setAttribute('y', '-50%');
+  filter.setAttribute('width', '200%'); filter.setAttribute('height', '200%');
+  const fe = document.createElementNS(NS, 'feGaussianBlur');
+  fe.setAttribute('in', 'SourceGraphic');
+  fe.setAttribute('stdDeviation', '8');
+  fe.setAttribute('result', 'blur');
+  const feMerge = document.createElementNS(NS, 'feMerge');
+  const n1 = document.createElementNS(NS, 'feMergeNode'); n1.setAttribute('in','blur');
+  const n2 = document.createElementNS(NS, 'feMergeNode'); n2.setAttribute('in','SourceGraphic');
+  feMerge.appendChild(n1); feMerge.appendChild(n2);
+  filter.appendChild(fe); filter.appendChild(feMerge);
+  defs.appendChild(filter);
+});
+// Okbaşı
+const marker = document.createElementNS(NS, 'marker');
+marker.setAttribute('id', 'arrow');
+marker.setAttribute('viewBox', '0 0 10 10');
+marker.setAttribute('refX', '9'); marker.setAttribute('refY', '5');
+marker.setAttribute('markerWidth', '6'); marker.setAttribute('markerHeight', '6');
+marker.setAttribute('orient', 'auto');
+const arrowPath = document.createElementNS(NS, 'path');
+arrowPath.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+arrowPath.setAttribute('fill', '#334155');
+marker.appendChild(arrowPath);
+defs.appendChild(marker);
+svg.appendChild(defs);
+
+// Arka plan grid
+const bgRect = document.createElementNS(NS, 'rect');
+bgRect.setAttribute('width','100%'); bgRect.setAttribute('height','100%');
+bgRect.setAttribute('fill','#0a0d12');
+svg.appendChild(bgRect);
+
+// Faz bantları (arka plan)
+const phases = [
+  { y:30,  h:80,  label:"Faz 0 — Hazırlık",    color:"rgba(20,83,45,0.15)" },
+  { y:115, h:130, label:"Faz 1 — Temel",         color:"rgba(30,58,95,0.15)" },
+  { y:250, h:680, label:"Faz 2 — Çekirdek",      color:"rgba(120,53,15,0.08)" },
+  { y:1050,h:330, label:"Faz 3 — Uzmanlık",      color:"rgba(127,29,29,0.10)" },
+  { y:1440,h:200, label:"Capstone",               color:"rgba(6,78,59,0.12)" },
+  { y:1710,h:200, label:"Karşılaştırma (CMP)",   color:"rgba(75,29,134,0.12)" },
+];
+phases.forEach(p => {
+  const band = document.createElementNS(NS, 'rect');
+  band.setAttribute('x','0'); band.setAttribute('y', p.y);
+  band.setAttribute('width','100%'); band.setAttribute('height', p.h);
+  band.setAttribute('fill', p.color);
+  svg.appendChild(band);
+  const txt = document.createElementNS(NS, 'text');
+  txt.setAttribute('x', '12'); txt.setAttribute('y', p.y + 18);
+  txt.setAttribute('font-size','11'); txt.setAttribute('fill','#475569');
+  txt.setAttribute('font-family','Segoe UI, system-ui');
+  txt.textContent = p.label;
+  svg.appendChild(txt);
+});
+
+// Yatay ayırıcı çizgiler
+phases.forEach(p => {
+  const line = document.createElementNS(NS, 'line');
+  line.setAttribute('x1','0'); line.setAttribute('y1', p.y);
+  line.setAttribute('x2','1540'); line.setAttribute('y2', p.y);
+  line.setAttribute('stroke','#1e293b'); line.setAttribute('stroke-width','1');
+  line.setAttribute('stroke-dasharray','4,4');
+  svg.appendChild(line);
+});
+
+// Kenar (bağlantı) çizgileri
+const edgeGroup = document.createElementNS(NS, 'g');
+edgeGroup.setAttribute('opacity','0.55');
+EDGES.forEach(([from, to]) => {
+  const fn = nodeMap[from], tn = nodeMap[to];
+  if (!fn || !tn) return;
+  const path = document.createElementNS(NS, 'path');
+  // Cubic bezier — kaynak düğümün altından, hedef düğümün üsüne
+  const x1 = fn.x, y1 = fn.y + NODE_R;
+  const x2 = tn.x, y2 = tn.y - NODE_R;
+  const dx = x2 - x1, dy = y2 - y1;
+  const cx1 = x1 + dx * 0.1, cy1 = y1 + dy * 0.5;
+  const cx2 = x2 - dx * 0.1, cy2 = y2 - dy * 0.5;
+  path.setAttribute('d',`M${x1},${y1} C${cx1},${cy1} ${cx2},${cy2} ${x2},${y2}`);
+  path.setAttribute('fill','none');
+  path.setAttribute('stroke','#334155');
+  path.setAttribute('stroke-width','1.5');
+  path.setAttribute('marker-end','url(#arrow)');
+  edgeGroup.appendChild(path);
+});
+svg.appendChild(edgeGroup);
+
+// Düğümler
+const tooltip = document.getElementById('tooltip');
+NODES.forEach(n => {
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class','node');
+  g.style.cursor = 'pointer';
+
+  // Dış glow halkası
+  const glow = document.createElementNS(NS, 'circle');
+  glow.setAttribute('cx', n.x); glow.setAttribute('cy', n.y);
+  glow.setAttribute('r', NODE_R + 6);
+  glow.setAttribute('fill', 'none');
+  glow.setAttribute('stroke', n.stroke);
+  glow.setAttribute('stroke-width', '1.5');
+  glow.setAttribute('opacity', '0.25');
+  g.appendChild(glow);
+
+  // Ana daire
+  const circle = document.createElementNS(NS, 'circle');
+  circle.setAttribute('cx', n.x); circle.setAttribute('cy', n.y);
+  circle.setAttribute('r', NODE_R);
+  circle.setAttribute('fill', n.fill);
+  circle.setAttribute('stroke', n.stroke);
+  circle.setAttribute('stroke-width', '2');
+  g.appendChild(circle);
+
+  // ID etiketi (büyük)
+  const idText = document.createElementNS(NS, 'text');
+  idText.setAttribute('x', n.x); idText.setAttribute('y', n.y - 6);
+  idText.setAttribute('text-anchor','middle');
+  idText.setAttribute('font-size','12');
+  idText.setAttribute('font-weight','700');
+  idText.setAttribute('fill', n.stroke);
+  idText.setAttribute('font-family','monospace');
+  idText.textContent = n.id;
+  g.appendChild(idText);
+
+  // Başlık (kısa, küçük)
+  const shortTitle = n.title.length > 14 ? n.title.substring(0,13)+'…' : n.title;
+  const titleText = document.createElementNS(NS, 'text');
+  titleText.setAttribute('x', n.x); titleText.setAttribute('y', n.y + 10);
+  titleText.setAttribute('text-anchor','middle');
+  titleText.setAttribute('font-size','8.5');
+  titleText.setAttribute('fill','#94a3b8');
+  titleText.setAttribute('font-family','Segoe UI, system-ui');
+  titleText.textContent = shortTitle;
+  g.appendChild(titleText);
+
+  // Hover
+  g.addEventListener('mouseenter', (e) => {
+    circle.setAttribute('stroke-width','3');
+    glow.setAttribute('opacity','0.5');
+    glow.setAttribute('r', NODE_R + 10);
+    tooltip.querySelector('.tt-id').textContent = n.id;
+    tooltip.querySelector('.tt-title').textContent = n.title;
+    tooltip.querySelector('.tt-desc').textContent = n.desc;
+    const tag = tooltip.querySelector('.tt-tag');
+    tag.textContent = n.badge;
+    tag.style.background = n.fill;
+    tag.style.color = n.stroke;
+    tag.style.border = `1px solid ${n.stroke}`;
+    tooltip.classList.add('visible');
+  });
+  g.addEventListener('mousemove', (e) => {
+    tooltip.style.left = (e.clientX + 14) + 'px';
+    tooltip.style.top  = (e.clientY - 10) + 'px';
+  });
+  g.addEventListener('mouseleave', () => {
+    circle.setAttribute('stroke-width','2');
+    glow.setAttribute('opacity','0.25');
+    glow.setAttribute('r', NODE_R + 6);
+    tooltip.classList.remove('visible');
+  });
+
+  svg.appendChild(g);
+});
+
+// Kolun adı etiketleri (sağ kenar)
+const trackLabels = [
+  { x:140, y:400, label:"📐 Şema & Index" },
+  { x:460, y:400, label:"⚡ Planner" },
+  { x:770, y:330, label:"🔀 Ana Hat" },
+  { x:1080,y:400, label:"📝 Sorgu" },
+  { x:1390,y:1060,label:"🔒 Güvenlik" },
+];
+trackLabels.forEach(t => {
+  const txt = document.createElementNS(NS, 'text');
+  txt.setAttribute('x', t.x); txt.setAttribute('y', t.y);
+  txt.setAttribute('text-anchor','middle');
+  txt.setAttribute('font-size','9'); txt.setAttribute('fill','#475569');
+  txt.setAttribute('font-family','Segoe UI, system-ui');
+  txt.textContent = t.label;
+  svg.appendChild(txt);
+});
+</script>
+</body>
+</html>

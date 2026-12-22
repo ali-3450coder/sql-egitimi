@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" role="img" aria-label="SQL — Sıfırdan Zirveye">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06111F"/>
+      <stop offset="52%" stop-color="#0A1E33"/>
+      <stop offset="100%" stop-color="#0E2430"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="80%" cy="44%" r="42%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#2DD4BF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="12%" cy="18%" r="46%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#0EA5E9"/>
+      <stop offset="70%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="cardClip">
+      <rect width="1200" height="340" rx="22"/>
+    </clipPath>
+    <clipPath id="gridClip">
+      <rect x="520" y="178" width="680" height="162"/>
+    </clipPath>
+    
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="1200" height="340" fill="url(#bg)"/>
+    <rect width="1200" height="340" fill="url(#glowA)"/>
+    <rect width="1200" height="340" fill="url(#glowB)"/>
+
+    <!-- Perspective 3D floor grid -->
+    <g clip-path="url(#gridClip)">
+      <line x1="520" y1="178" x2="1240" y2="178" stroke="#2DD4BF" stroke-opacity="0.04" stroke-width="1"/>
+    <line x1="520" y1="190" x2="1240" y2="190" stroke="#2DD4BF" stroke-opacity="0.05" stroke-width="1"/>
+    <line x1="520" y1="210" x2="1240" y2="210" stroke="#2DD4BF" stroke-opacity="0.06" stroke-width="1"/>
+    <line x1="520" y1="237" x2="1240" y2="237" stroke="#2DD4BF" stroke-opacity="0.08" stroke-width="1"/>
+    <line x1="520" y1="267" x2="1240" y2="267" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="520" y1="302" x2="1240" y2="302" stroke="#2DD4BF" stroke-opacity="0.12" stroke-width="1"/>
+    <line x1="520" y1="340" x2="1240" y2="340" stroke="#2DD4BF" stroke-opacity="0.14" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="520.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="580.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="640.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="700.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="760.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="820.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="880.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="940.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="1000.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="1060.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="1120.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="1180.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="880.0" y1="40.3" x2="1240.0" y2="340" stroke="#2DD4BF" stroke-opacity="0.09" stroke-width="1"/>
+    </g>
+
+    <!-- Subtle top shimmer line -->
+    <rect x="0" y="0" width="1200" height="2.5" fill="url(#accentLine)"/>
+    <rect x="-260" y="0" width="260" height="3" fill="url(#accentLine)">
+      <animate attributeName="x" values="-260;1200" dur="5.2s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Left subtle corner nodes -->
+    <circle cx="34" cy="34" r="2.2" fill="#2DD4BF" opacity="0.55"/>
+    <circle cx="48" cy="34" r="2.2" fill="#0EA5E9" opacity="0.45"/>
+    <circle cx="62" cy="34" r="2.2" fill="#FBBF24" opacity="0.35"/>
+
+    <!-- Bespoke 3D Isometric Artwork -->
+    <g><animateTransform attributeName="transform" type="translate" values="0,0;0,-4;0,0" dur="5.6s" repeatCount="indefinite"/><path d="M822,212 L822,246 A108,28 0 0,0 1038,246 L1038,212 Z" fill="#134E4A" stroke="#2DD4BF" stroke-opacity="0.45" stroke-width="1"/><ellipse cx="930" cy="212" rx="108" ry="28" fill="#0F766E" stroke="#2DD4BF" stroke-opacity="0.72" stroke-width="1.2"/><text x="890" y="216" fill="#99F6E4" font-size="10.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">WAL / MVCC</text></g><g><animateTransform attributeName="transform" type="translate" values="0,0;0,-8;0,0" dur="4.9s" repeatCount="indefinite"/><path d="M822,158 L822,192 A108,28 0 0,0 1038,192 L1038,158 Z" fill="#0C4A6E" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1"/><ellipse cx="930" cy="158" rx="108" ry="28" fill="#0369A1" stroke="#38BDF8" stroke-opacity="0.72" stroke-width="1.2"/><text x="888" y="162" fill="#BAE6FD" font-size="10.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">B-TREE / GIN</text></g><g><animateTransform attributeName="transform" type="translate" values="0,0;0,-12;0,0" dur="4.2s" repeatCount="indefinite"/><path d="M822,104 L822,138 A108,28 0 0,0 1038,138 L1038,104 Z" fill="#075985" stroke="#7DD3FC" stroke-opacity="0.45" stroke-width="1"/><ellipse cx="930" cy="104" rx="108" ry="28" fill="#0284C7" stroke="#7DD3FC" stroke-opacity="0.72" stroke-width="1.2"/><text x="882" y="108" fill="#E0F2FE" font-size="10.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">QUERY PLANNER</text></g>
+    <g filter="url(#softGlow)">
+      <line x1="822" y1="112" x2="778" y2="144" stroke="#FBBF24" stroke-width="1.6" stroke-dasharray="4 6">
+        <animate attributeName="stroke-dashoffset" values="20;0" dur="1.6s" repeatCount="indefinite"/>
+      </line>
+      <line x1="1038" y1="158" x2="1088" y2="128" stroke="#2DD4BF" stroke-width="1.6" stroke-dasharray="4 6">
+        <animate attributeName="stroke-dashoffset" values="0;20" dur="1.8s" repeatCount="indefinite"/>
+      </line>
+      <circle cx="776" cy="146" r="10" fill="#FBBF24" fill-opacity="0.22" stroke="#FBBF24" stroke-width="1.4"/>
+      <circle cx="776" cy="146" r="4" fill="#FBBF24">
+        <animate attributeName="r" values="3;5.5;3" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="1090" cy="126" r="10" fill="#2DD4BF" fill-opacity="0.22" stroke="#2DD4BF" stroke-width="1.4"/>
+      <circle cx="1090" cy="126" r="4" fill="#2DD4BF">
+        <animate attributeName="r" values="3;5.5;3" dur="2.6s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+    <g font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#99F6E4" opacity="0.6">
+      <text x="734" y="88">SELECT • JOIN</text>
+      <text x="1032" y="258">EXPLAIN ANALYZE</text>
+      <text x="742" y="276">ACID • RLS</text>
+    </g>
+    
+
+    <!-- Left Typography Block -->
+    <g transform="translate(58, 62)">
+      <rect width="459.2" height="28" rx="14" fill="#0EA5E9" fill-opacity="0.18" stroke="#2DD4BF" stroke-opacity="0.45" stroke-width="1"/>
+      <text x="16" y="18.5" fill="#2DD4BF" font-size="11.5" font-weight="700" letter-spacing="1.2" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">VERİTABANI MÜHENDİSLİĞİ  •  PG 17 • SQLITE • MYSQL 8.4</text>
+    </g>
+
+    <text x="58" y="148" fill="url(#titleGrad)" font-size="46" font-weight="800" letter-spacing="-0.8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">SQL — Sıfırdan Zirveye</text>
+    <text x="58" y="190" fill="#CBD5E1" font-size="18.5" font-weight="500" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Üç Gerçek Motorda Ölçülmüş Sorgu ve İç Yapı Eğitimi</text>
+    <text x="58" y="218" fill="#94A3B8" font-size="14.5" font-weight="400" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">MVCC · WAL · B-Tree · EXPLAIN ANALYZE · RLS · Capstone · Final Kapıları</text>
+
+    <g transform="translate(58.0, 256)"><rect width="124.0" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#2DD4BF" stroke-opacity="0.38" stroke-width="1"/><circle cx="16" cy="16" r="3.6" fill="#2DD4BF"><animate attributeName="opacity" values="1;0.35;1" dur="2.6s" repeatCount="indefinite"/></circle><text x="28" y="20.5" fill="#E2E8F0" font-size="12.5" font-weight="600" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">34 Modül</text></g>
+  <g transform="translate(194.0, 256)"><rect width="148.0" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#2DD4BF" stroke-opacity="0.38" stroke-width="1"/><circle cx="16" cy="16" r="3.6" fill="#2DD4BF"><animate attributeName="opacity" values="1;0.35;1" dur="2.6s" repeatCount="indefinite"/></circle><text x="28" y="20.5" fill="#E2E8F0" font-size="12.5" font-weight="600" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">33 Kavram Kartı</text></g>
+  <g transform="translate(354.0, 256)"><rect width="124.0" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#2DD4BF" stroke-opacity="0.38" stroke-width="1"/><circle cx="16" cy="16" r="3.6" fill="#2DD4BF"><animate attributeName="opacity" values="1;0.35;1" dur="2.6s" repeatCount="indefinite"/></circle><text x="28" y="20.5" fill="#E2E8F0" font-size="12.5" font-weight="600" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">3 DB Motoru</text></g>
+  <g transform="translate(490.0, 256)"><rect width="170.8" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#2DD4BF" stroke-opacity="0.38" stroke-width="1"/><circle cx="16" cy="16" r="3.6" fill="#2DD4BF"><animate attributeName="opacity" values="1;0.35;1" dur="2.6s" repeatCount="indefinite"/></circle><text x="28" y="20.5" fill="#E2E8F0" font-size="12.5" font-weight="600" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">MIT + CC BY-SA 4.0</text></g>
+
+    <!-- Inner glass border -->
+    <rect x="0.75" y="0.75" width="1198.5" height="338.5" rx="21.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+  </g>
+</svg>

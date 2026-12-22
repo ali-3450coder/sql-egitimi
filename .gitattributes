@@ -1,0 +1,12 @@
+# Metin dosyalarının satır sonlarını Git yönetsin.
+* text=auto
+# Bash betikleri her platformda LF ile çıkmalı; CRLF ile bash çalıştıramaz.
+scripts/sq text eol=lf
+*.sh text eol=lf
+# Ders metinleri ve SQL dosyaları depoda LF ile saklanır (Windows/Linux arasında fark üretmesin).
+*.md   text eol=lf
+*.sql  text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+# İkili dosyalar
+*.db   binary

@@ -1,0 +1,21 @@
+# Kurulumda yeniden üretilen veritabanı dosyaları
+seed/*.db
+seed/*.db-journal
+seed/*.db-wal
+seed/*.db-shm
+.tmp/
+
+# Obsidian'ın kişisel pencere/çalışma durumu
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/
+
+# Editör ve işletim sistemi dosyaları
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Öğrencinin kendi notları ve çözümleri (depoya girmez). Bkz. CONTRIBUTING.md
+_ogrenci/
