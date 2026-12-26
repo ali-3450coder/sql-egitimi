@@ -1,0 +1,46 @@
+name: Repo Lint
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check UTF-8 validity and no BOM
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          files = [p for p in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0") if p]
+          bad = []
+          for p in files:
+              if p.endswith((".md", ".yml", ".yaml", ".py")):
+                  data = Path(p).read_bytes()
+                  if data.startswith(b"\xef\xbb\xbf"):
+                      bad.append(f"::error file={p}::File starts with UTF-8 BOM")
+                  try:
+                      data.decode("utf-8")
+                  except UnicodeDecodeError as e:
+                      bad.append(f"::error file={p}::Invalid UTF-8: {e}")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          print(f"Checked {len(files)} tracked files: UTF-8 & BOM clean.")
+          PY
+      - name: Check relative links
+        run: python3 .github/check_links.py
